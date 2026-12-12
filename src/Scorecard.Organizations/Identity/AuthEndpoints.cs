@@ -89,6 +89,12 @@ internal static class AuthEndpoints
         LoginBody body, UserManager<AppUser> users, SignInManager<AppUser> signIn, UnknownAccountLockout unknownLockout, TimeProvider clock)
     {
         var email = body.Email ?? string.Empty;
+        if (email.Trim().Length > AppUser.MaxEmailLength)
+        {
+            // No account can have it (review round 1, M-1): refused before any lookup or lock bookkeeping.
+            return InvalidCredentials();
+        }
+
         var normalized = AppUser.NormalizeEmail(email);
         var user = string.IsNullOrWhiteSpace(email) ? null : await users.FindByEmailAsync(email);
 

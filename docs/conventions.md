@@ -60,6 +60,7 @@
 - `IgnoreQueryFilters()` ve ham SQL kiracı filtresini atlar — yalnız `Shared.Kernel`'de, gerekçeli — from bootstrap 2026-12-12.
 - JS `number` ile para aritmetiği yuvarlama hatası üretir — frontend tutarları toplamaz/çarpmaz, backend string'ini biçimlendirir — from bootstrap 2026-12-12.
 - Npgsql `timestamptz`'ye UTC olmayan `DateTime` yazmak hata verir — `DateTimeOffset`/UTC ve iş tarihleri için `DateOnly` — from bootstrap 2026-12-12.
+- Identity'nin `Email`/`UserName` kolonları `varchar(256)` — e-posta uzunluğunu uç noktada doğrula; daha uzun değer veritabanı hatası (500) ve sınırsız bellek kaydı üretir — from spec 0002 review round 1 (M-1, L-1, A-4).
 - Testcontainers colima soketini bulamaz — `DOCKER_HOST=unix://$HOME/.colima/default/docker.sock` ve `TESTCONTAINERS_DOCKER_SOCKET_OVERRIDE=/var/run/docker.sock` — from bootstrap 2026-12-12.
 
 ## Enforced by tooling

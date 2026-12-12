@@ -15,6 +15,9 @@ internal sealed class AppUser : IdentityUser<Guid>
 
     public UserRole Role { get; set; }
 
+    /// <summary>Identity's Email/UserName columns are varchar(256) (docs/conventions.md, Known traps).</summary>
+    public const int MaxEmailLength = 256;
+
     /// <summary>
     /// Trimmed and upper-cased with the invariant culture: under tr-TR, "i".ToUpper() would be "İ"
     /// (docs/conventions.md, Known traps).

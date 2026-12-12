@@ -85,6 +85,16 @@ public sealed class LoginTests(PostgresFixture db)
     }
 
     [Fact]
+    public async Task M1_an_email_longer_than_256_characters_is_refused_like_a_wrong_password()
+    {
+        await using var client = new AuthClient(db);
+
+        using var response = await client.LoginAsync(new string('a', 300) + "@boreas.com.tr", "yanlis-parola-1");
+
+        Assert.Equal((401, "E-posta veya parola hatalı.", "auth.invalid_credentials"), await AuthClient.ProblemAsync(response));
+    }
+
+    [Fact]
     public async Task AC6_more_than_10_attempts_per_minute_are_limited()
     {
         await using var client = new AuthClient(db, rateLimitWindowSeconds: 2);
