@@ -47,6 +47,7 @@ public sealed class SignupTests(PostgresFixture db)
     [InlineData("Ad", " ", "a@b.co", "parola-1234", "orgName")]
     [InlineData("Ad", "Kurum", "", "parola-1234", "email")]
     [InlineData("Ad", "Kurum", "e-posta-degil", "parola-1234", "email")]
+    [InlineData("Ad", "Kurum", "257", "parola-1234", "email")]
     [InlineData("Ad", "Kurum", "a@b.co", "kisa-9chr", "password")]
     [InlineData("Ad", "Kurum", "a@b.co", "129", "password")]
     [InlineData("201", "Kurum", "a@b.co", "parola-1234", "displayName")]
@@ -56,7 +57,7 @@ public sealed class SignupTests(PostgresFixture db)
         displayName = displayName == "201" ? new string('a', 201) : displayName;
         orgName = orgName == "201" ? new string('k', 201) : orgName == "Kurum" ? $"Kurum {Guid.NewGuid():N}" : orgName;
         password = password == "129" ? new string('p', 129) : password;
-        email = email == "a@b.co" ? Unique("alan") : email;
+        email = email == "a@b.co" ? Unique("alan") : email == "257" ? new string('a', 243) + "@boreas.com.tr" : email;
         await using var client = new AuthClient(db);
 
         using var response = await client.SignUpAsync(email, password, orgName, displayName);

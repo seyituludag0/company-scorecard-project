@@ -161,6 +161,10 @@ internal static class AuthEndpoints
         {
             errors["email"] = ["E-posta zorunludur."];
         }
+        else if (email.Length > AppUser.MaxEmailLength)
+        {
+            errors["email"] = ["E-posta en fazla 256 karakter olabilir."];
+        }
         else if (!MailAddress.TryCreate(email, out var parsed) || !string.Equals(parsed.Address, email, StringComparison.Ordinal) || !email.Contains('.', StringComparison.Ordinal))
         {
             errors["email"] = ["Geçerli bir e-posta adresi girin."];
