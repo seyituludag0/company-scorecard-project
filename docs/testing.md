@@ -12,7 +12,7 @@
 | Katman | Araç | Yer | Profil |
 |---|---|---|---|
 | Unit (domain) | xUnit v3 | `tests/<Modül>.Tests` | `[fast]` |
-| Mimari | NetArchTest | `tests/Architecture.Tests` | `[fast]` |
+| Mimari | ArchUnitNET | `tests/Scorecard.Architecture.Tests` | `[fast]` |
 | Entegrasyon (API + DB) | xUnit v3 + `WebApplicationFactory` + Testcontainers PostgreSQL 18; `[Trait("Category","Integration")]` | `tests/<Modül>.IntegrationTests` | yalnız full |
 | Component (UI) | Vitest + React Testing Library (jsdom) | `web/src/**/*.test.tsx` | `[fast]` |
 | e2e | **Yok** (bootstrap kararı) | — | — |

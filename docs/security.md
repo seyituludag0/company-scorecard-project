@@ -43,7 +43,7 @@ Teklifi KAZANILDI yapan Satış kullanıcısı, BR-5 gereği aynı işlemde İş
 
 ## Dependencies
 - Yeni NuGet/npm paketi plan aşamasında gerekçesiyle önerilir; plan onayıyla kabul edilir.
-- Lisans: MIT, Apache-2.0, BSD, ISC. GPL/AGPL ve ticari lisanslı paket yasak.
+- Lisans: MIT, Apache-2.0, BSD, ISC, PostgreSQL License (Npgsql; A-1, plan 0001). GPL/AGPL ve ticari lisanslı paket yasak.
 - Son 12 ayda bakım görmüş olmalı.
 - Bilinen açık: `dotnet list package --vulnerable --include-transitive` ve `npm audit --audit-level=high`
   check'in full profilinde çalışır; yüksek/kritik bulgu check'i kırar.

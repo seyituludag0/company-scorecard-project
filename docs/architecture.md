@@ -42,7 +42,7 @@ Her backend modülü: `<Modül>` (domain + uygulama + altyapı, `internal`) ve `
 - Kiracı bağlamı (`TenantContext`) yalnız kimliği doğrulanmış oturumdan gelir; istek gövdesinden veya URL'den alınmaz.
 
 ## Forbidden dependencies (make them testable)
-Mimari testler (NetArchTest, `tests/Architecture`) her birini doğrular:
+Mimari testler (ArchUnitNET, `tests/Scorecard.Architecture.Tests`) her birini doğrular — spec 0001 kural 1 ve 5'i kurdu; diğerleri ilgili modül/özellik spec'iyle eklenir:
 1. Bir modül başka bir modülün `<Modül>` derlemesine bağımlı olamaz; yalnız `<Modül>.Contracts`'a.
 2. Bir modül başka bir modülün DbContext'ine veya tablolarına erişemez.
 3. `Jobs` → `Quotes` bağımlılığı yoktur (yalnız `Quotes` → `Jobs.Contracts`).

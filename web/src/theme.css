@@ -1,0 +1,310 @@
+/* Visual language from the domain brief, screens 1–3 — docs/design/tokens.md is the source. */
+:root {
+  --color-sidebar: #0f172a;
+  --color-sidebar-border: #1e293b;
+  --color-sidebar-text: #cbd5e1;
+  --color-sidebar-muted: #64748b;
+  --color-sidebar-tag: #475569;
+  --color-sidebar-tag-border: #334155;
+  --color-accent: #2563eb;
+  --color-accent-strong: #1d4ed8;
+  --color-accent-soft: #eff6ff;
+  --color-brand-accent: #3b82f6;
+  --color-page: #f1f5f9;
+  --color-surface: #ffffff;
+  --color-border: #e2e8f0;
+  --color-text: #0f172a;
+  --color-text-muted: #64748b;
+  --color-danger-bg: #fef2f2;
+  --color-danger-border: #fecaca;
+  --color-danger-strong: #991b1b;
+  --color-danger-text: #7f1d1d;
+  --color-danger-icon: #dc2626;
+  --color-danger-button-border: #fca5a5;
+  --radius-card: 8px;
+  --radius-control: 6px;
+  --font-sans: Inter, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --sidebar-width: 220px;
+  --header-height: 56px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--color-page);
+  color: var(--color-text);
+  font-family: var(--font-sans);
+}
+
+/* docs/testing.md, Determinism: no motion for users who ask for it, nor in test builds. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+.shell {
+  display: flex;
+  min-height: 100vh;
+}
+
+.sidebar {
+  flex: 0 0 var(--sidebar-width);
+  display: flex;
+  flex-direction: column;
+  background: var(--color-sidebar);
+  color: var(--color-sidebar-text);
+}
+
+.brand {
+  padding: 20px 20px 24px;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: #ffffff;
+}
+
+.brand__accent {
+  color: var(--color-brand-accent);
+}
+
+.nav {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.nav__item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 20px;
+  font-size: 13px;
+  color: var(--color-sidebar-muted);
+}
+
+.nav__item--current {
+  justify-content: flex-start;
+  background: var(--color-accent);
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.nav__tag {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--color-sidebar-tag);
+  border: 1px solid var(--color-sidebar-tag-border);
+  border-radius: 4px;
+  padding: 1px 5px;
+}
+
+.sidebar__footer {
+  margin-top: auto;
+  padding: 16px 20px;
+  border-top: 1px solid var(--color-sidebar-border);
+  font-size: 11px;
+  color: var(--color-sidebar-muted);
+}
+
+.content {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.topbar {
+  height: var(--header-height);
+  display: flex;
+  align-items: center;
+  padding: 0 28px;
+  background: var(--color-surface);
+  border-bottom: 1px solid var(--color-border);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.page {
+  width: 100%;
+  max-width: 1100px;
+  padding: 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.page__title {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.page__subtitle {
+  margin: 4px 0 0;
+  font-size: 12px;
+  color: var(--color-text-muted);
+}
+
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 64px 32px;
+  text-align: center;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+}
+
+.empty__icon {
+  width: 48px;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 24px;
+  background: var(--color-accent-soft);
+  color: var(--color-accent);
+}
+
+.empty__title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.empty__text {
+  margin: 0;
+  max-width: 420px;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--color-text-muted);
+}
+
+.loading {
+  font-size: 13px;
+  color: var(--color-text-muted);
+}
+
+.alert {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 20px 24px;
+  background: var(--color-danger-bg);
+  border: 1px solid var(--color-danger-border);
+  border-radius: var(--radius-card);
+}
+
+.alert__icon {
+  padding-top: 2px;
+  color: var(--color-danger-icon);
+}
+
+.alert__body {
+  flex: 1 1 280px;
+  min-width: 0;
+}
+
+.alert__title {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-danger-strong);
+}
+
+.alert__text {
+  margin: 4px 0 0;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--color-danger-text);
+}
+
+.alert__button {
+  padding: 8px 14px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-danger-strong);
+  background: var(--color-surface);
+  border: 1px solid var(--color-danger-button-border);
+  border-radius: var(--radius-control);
+  cursor: pointer;
+}
+
+.alert__button:focus-visible,
+.menu-button:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+/* Phone layout (< 768px): spec 0001, S-3 / S-4. */
+.phonebar {
+  height: var(--header-height);
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 16px;
+  background: var(--color-sidebar);
+}
+
+.phonebar .brand {
+  padding: 0;
+  font-size: 14px;
+}
+
+.menu-button {
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  color: #ffffff;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+}
+
+.shell--phone {
+  flex-direction: column;
+}
+
+.shell--phone .sidebar {
+  flex: 1 1 auto;
+  padding-top: 8px;
+  border-top: 1px solid var(--color-sidebar-border);
+}
+
+.shell--phone .nav__item {
+  padding: 14px 20px;
+  font-size: 15px;
+}
+
+.shell--phone .page {
+  padding: 20px 16px;
+  gap: 16px;
+}
+
+.shell--phone .page__title {
+  font-size: 20px;
+}
+
+.shell--phone .empty {
+  padding: 48px 20px;
+}
