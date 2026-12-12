@@ -53,3 +53,5 @@ fix-2 lands here with `Deferred by: auto`). Nothing lands here without that deci
   — Recommendation: içeriği mount'ta tut, menü açıkken `hidden` — Deferred by: seyituludag0, 2026-12-12, triage: hepsi backlog'a, ship'e geç
 - **B-19** — Sağlık kontrolü sağlıksızlık nedenini log'a yazmıyor — Source: spec 0001, review round 1 (src/Scorecard.Organizations/OrganizationsModule.cs:53-60) — Severity: Low
   — Recommendation: `HealthCheckResult.Unhealthy(exception: ex)` — Deferred by: seyituludag0, 2026-12-12, triage: hepsi backlog'a, ship'e geç
+- **B-20** — AC-4 güncelleme/silme testi yalnız `WHERE id = B` ile yazıyor; komuta özel gevşek bir RLS politikasını (SELECT kısıtlı, UPDATE/DELETE serbest) yakalamaz — QA kopyada probe ile gösterdi; mevcut migration güvenli — Source: spec 0001, VERIFY round 1 (tests/Scorecard.Host.IntegrationTests/TenantIsolationTests.cs:53-63) — Severity: Low
+  — Recommendation: teste WHERE'siz `UPDATE organizations SET name = …` ve `DELETE FROM organizations` ekle, owner ile B'nin değişmediğini doğrula (hassas alan, ~4 satır) — Deferred by: seyituludag0, 2026-12-12, VERIFY triage
