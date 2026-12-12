@@ -16,7 +16,8 @@
 - Backend: .NET 10 SDK (LTS), C# 14, ASP.NET Core 10, EF Core 10 + Npgsql. `global.json` SDK'yı sabitler.
 - Veritabanı: PostgreSQL 18.
 - Frontend: Node 26 LTS, npm, React 19, TypeScript (strict), Vite, TanStack Query, React Router, Recharts.
-- Test: xUnit v3, NetArchTest, Testcontainers (PostgreSQL 18), Vitest + React Testing Library.
+- Test: xUnit v3 (`xunit.v3.mtp-off` + `xunit.runner.visualstudio`: .NET 10 SDK'da VSTest ve `--filter` sözdizimi), ArchUnitNET, Testcontainers (PostgreSQL 18), Vitest + React Testing Library.
+- Frontend sürümleri: TypeScript 6.0 (typescript-eslint `<6.1` destekler), Vite 8, ESLint 10.
 - Container runtime (yerel): colima + docker CLI.
 
 ## Naming
@@ -25,6 +26,11 @@
 - React: bileşenler `PascalCase.tsx`, hook'lar `useX.ts`, ekran başına bir klasör (`web/src/screens/<Ekran>`).
 - Testler: bir BR'yi kanıtlayan test adı BR numarasını taşır — `BR7_installments_sum_equals_contract_amount`.
 - Kullanıcıya görünen durum adları Türkçe (TASLAK, GECİKTİ…); koddaki enum'lar İngilizce (`Draft`…).
+
+## UI ve mockup
+- Arayüzü olan her spec bir mockup'a bağlanır (ADR 0003): Claude artifact (Design canvas), her ekran durumu
+  bir artboard (S-1, S-2, …); spec'te artifact bağlantısı + onaylanan sürüm kimliği; repoda kopya yok.
+- Görsel dil `docs/design/tokens.md`; `web/src/theme.css` değişkenleri onunla aynıdır.
 
 ## Error handling
 - API hataları **ProblemDetails (RFC 9457)** döner.
@@ -61,5 +67,5 @@ Walking skeleton ile devreye girer (`scripts/check.conf`):
 - C#: `Nullable` enable, `TreatWarningsAsErrors`, `.editorconfig` + `dotnet format --verify-no-changes`;
   analyzer'lar CA1309, CA1311, CA1862 (Türkçe kültür tuzağı) hata seviyesinde;
   `DateTime.Now/UtcNow` BannedApiAnalyzers ile yasak.
-- Mimari kurallar (`docs/architecture.md`, Forbidden dependencies) NetArchTest ile.
-- TS: `strict`, ESLint (`react/no-danger` hata) + Prettier, `tsc --noEmit`.
+- Mimari kurallar (`docs/architecture.md`, Forbidden dependencies) ArchUnitNET ile.
+- TS: `strict`, ESLint (`dangerouslySetInnerHTML` yasağı: çekirdek `no-restricted-syntax`, hata) + Prettier, `tsc --noEmit`.
