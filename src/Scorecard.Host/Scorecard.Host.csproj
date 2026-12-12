@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <ItemGroup>
+    <ProjectReference Include="..\Scorecard.Shared.Kernel\Scorecard.Shared.Kernel.csproj" />
+    <ProjectReference Include="..\Scorecard.Organizations\Scorecard.Organizations.csproj" />
+  </ItemGroup>
+</Project>

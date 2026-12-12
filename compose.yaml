@@ -1,0 +1,14 @@
+# Local development database only — never used by scripts/check (tests start their own container).
+# Run migrations: SCORECARD_OWNER_CONNECTION is optional; the default matches this file.
+#   dotnet ef database update --project src/Scorecard.Organizations --startup-project src/Scorecard.Organizations
+services:
+  postgres:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_DB: scorecard
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres_dev
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - ./db/init:/docker-entrypoint-initdb.d:ro

@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" PrivateAssets="all" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Scorecard.Shared.Kernel\Scorecard.Shared.Kernel.csproj" />
+    <ProjectReference Include="..\Scorecard.Organizations.Contracts\Scorecard.Organizations.Contracts.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Scorecard.Host.IntegrationTests" />
+  </ItemGroup>
+</Project>

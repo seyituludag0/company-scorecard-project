@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Scorecard.Host/Scorecard.Host.csproj" />
+    <Project Path="src/Scorecard.Organizations.Contracts/Scorecard.Organizations.Contracts.csproj" />
+    <Project Path="src/Scorecard.Organizations/Scorecard.Organizations.csproj" />
+    <Project Path="src/Scorecard.Shared.Kernel/Scorecard.Shared.Kernel.csproj" />
+  </Folder>
+</Solution>
