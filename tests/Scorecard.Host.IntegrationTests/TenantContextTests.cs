@@ -12,7 +12,8 @@ public sealed class TenantContextTests(PostgresFixture db)
     public async Task AC10_tenant_comes_from_session_not_request()
     {
         await using var a = new AuthClient(db);
-        var (_, orgB) = await SignUpAsync(new AuthClient(db), "Kurum B");
+        await using var b = new AuthClient(db);
+        var (_, orgB) = await SignUpAsync(b, "Kurum B");
         await SignUpAsync(a, "Kurum A");
 
         using var request = new HttpRequestMessage(HttpMethod.Get, $"/api/auth/me?org_id={orgB}&orgId={orgB}");
