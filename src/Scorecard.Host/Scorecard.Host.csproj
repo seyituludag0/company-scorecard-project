@@ -3,4 +3,13 @@
     <ProjectReference Include="..\Scorecard.Shared.Kernel\Scorecard.Shared.Kernel.csproj" />
     <ProjectReference Include="..\Scorecard.Organizations\Scorecard.Organizations.csproj" />
   </ItemGroup>
+
+  <!-- Same origin for SPA and API (spec 0002): publish builds web/ and ships web/dist as wwwroot. -->
+  <Target Name="PublishSpa" AfterTargets="ComputeFilesToPublish">
+    <Exec Command="npm ci --no-audit --no-fund &amp;&amp; npm run build" WorkingDirectory="$(MSBuildThisFileDirectory)../../web" />
+    <ItemGroup>
+      <SpaDist Include="$(MSBuildThisFileDirectory)../../web/dist/**" />
+      <ResolvedFileToPublish Include="@(SpaDist)" RelativePath="wwwroot/%(RecursiveDir)%(Filename)%(Extension)" CopyToPublishDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
+    </ItemGroup>
+  </Target>
 </Project>

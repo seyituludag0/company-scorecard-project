@@ -66,7 +66,8 @@ public sealed class HealthEndpointTests(PostgresFixture db)
     private static WebApplicationFactory<Program> CreateFactory(string connectionString) =>
         new WebApplicationFactory<Program>().WithWebHostBuilder(builder => builder
             .UseEnvironment("Testing")
-            .UseSetting("ConnectionStrings:Scorecard", connectionString));
+            .UseSetting("ConnectionStrings:Scorecard", connectionString)
+            .UseSetting("ConnectionStrings:Identity", connectionString));
 
     private static string ConnectionTo(int port) =>
         $"Host=127.0.0.1;Port={port};Database=scorecard;Username=scorecard_app;Password=x;Timeout=15;Pooling=false";

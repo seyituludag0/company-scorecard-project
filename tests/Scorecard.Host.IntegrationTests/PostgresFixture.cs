@@ -30,10 +30,14 @@ public sealed class PostgresFixture : IAsyncLifetime
 
     public string IdentityConnectionString { get; private set; } = string.Empty;
 
+    /// <summary>Bypasses RLS: for assertions across tenants only, never for the code under test.</summary>
+    public string SuperuserConnectionString { get; private set; } = string.Empty;
+
     public async ValueTask InitializeAsync()
     {
         await _container.StartAsync();
         var superuser = _container.GetConnectionString();
+        SuperuserConnectionString = superuser;
 
         await using (var connection = new NpgsqlConnection(superuser))
         {
