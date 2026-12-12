@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
+using Npgsql;
 using Scorecard.Shared.Kernel;
 
 namespace Scorecard.Organizations;
@@ -28,14 +29,35 @@ public static class OrganizationsModule
         return services;
     }
 
+    /// <remarks>
+    /// Opens its own connection with Npgsql's connect timeout set to the budget: Npgsql does not stop a
+    /// hanging startup handshake on cancellation, so the health service's timeout alone would wait for
+    /// the default 15 s (found by AC-2's hanging-server test).
+    /// </remarks>
     private sealed class DatabaseHealthCheck(OrganizationsDbContext db) : IHealthCheck
     {
         public async Task<HealthCheckResult> CheckHealthAsync(
             HealthCheckContext context, CancellationToken cancellationToken = default)
         {
-            return await db.Database.CanConnectAsync(cancellationToken)
-                ? HealthCheckResult.Healthy()
-                : HealthCheckResult.Unhealthy();
+            var builder = new NpgsqlConnectionStringBuilder(db.Database.GetConnectionString())
+            {
+                Timeout = (int)DatabaseCheckTimeout.TotalSeconds,
+            };
+
+            try
+            {
+                await using var connection = new NpgsqlConnection(builder.ConnectionString);
+                await connection.OpenAsync(cancellationToken);
+                return HealthCheckResult.Healthy();
+            }
+            catch (NpgsqlException)
+            {
+                return HealthCheckResult.Unhealthy();
+            }
+            catch (TimeoutException)
+            {
+                return HealthCheckResult.Unhealthy();
+            }
         }
     }
 }

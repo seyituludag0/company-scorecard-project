@@ -5,4 +5,7 @@
     <Project Path="src/Scorecard.Organizations/Scorecard.Organizations.csproj" />
     <Project Path="src/Scorecard.Shared.Kernel/Scorecard.Shared.Kernel.csproj" />
   </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Scorecard.Host.IntegrationTests/Scorecard.Host.IntegrationTests.csproj" />
+  </Folder>
 </Solution>
