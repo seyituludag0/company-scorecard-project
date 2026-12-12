@@ -73,18 +73,38 @@ kendi spec'inde gelir. Bu spec ayrıca "her UI spec'i onaylı bir mockup'a bağl
 - [ ] AC-10 — `scripts/check` hızlı profili birim, mimari ve arayüz testlerini; tam profil ek olarak gerçek PostgreSQL 18 ile entegrasyon testlerini çalıştırır; her test iki profilden en az birinde koşar.
 - [ ] AC-11 — CI her push ve PR'da `scripts/check`'i tam profilde çalıştırır ve kırmızı bir test CI'ı kırar.
 
+## Evidence
+Kriter ↔ kanıt (VERIFY round 1, bağımsız QA, 2026-12-12). Full green: `CHECK GREEN (full, 10 steps, 69 s) @aea3e56` (CI run 48964301328); sonraki commit'ler yalnız `specs/`. Kasıtlı kırılmalar repo dışı geçici kopyada, geri alındı.
+
+| Acceptance criterion | Evidence | Status |
+|---|---|---|
+| AC-1 | `HealthEndpointTests::AC1_healthy_when_database_reachable` — `./scripts/check` | PASS |
+| AC-2 | `HealthEndpointTests::AC2_unhealthy_when_database_unreachable`, `::AC2_unhealthy_when_database_does_not_answer_within_2s`, `::AC2_responses_carry_no_internal_details` — `./scripts/check` | PASS |
+| AC-3 | `TenantIsolationTests::AC3_other_tenant_invisible_with_app_role_raw_sql`, `::AC3_other_tenant_invisible_with_query_filter_ignored` — kasıtlı kırıldı K1 (RLS kapalı → kırmızı) | PASS |
+| AC-4 | `TenantIsolationTests::AC4_other_tenant_cannot_be_updated_or_deleted`, `::AC4_no_tenant_context_sees_nothing`, `::AC4_app_role_is_not_owner_and_rls_is_forced` — kasıtlı kırıldı K1, K2 (FORCE yok), K3 (bağlamsız okuma; tam check exit=1) | PASS |
+| AC-5 | `KarneScreen.test.tsx` › AC5 + Chrome gözlemi; ekran görüntüsü Yükleniyor, S-1 | PASS |
+| AC-6 | `AppShell.test.tsx` › AC6 + Chrome: Tab ×10 menüye odak vermiyor | PASS |
+| AC-7 | `KarneScreen.test.tsx` › AC7 (iki test) + Chrome; ekran görüntüsü S-2 | PASS |
+| AC-8 | `AppShell.test.tsx` › AC8 (iki test) + Chrome 390 px `scrollWidth = clientWidth = 390`; ekran görüntüleri S-3, S-4 | PASS |
+| AC-9 | `ModuleBoundaryTests::AC9_modules_reference_only_contracts_of_other_modules`, `::AC9_domain_does_not_depend_on_aspnetcore_or_efcore` — kasıtlı kırıldı K5, K6 (`check --fast` exit=1) | PASS |
+| AC-10 | Gözlem: check.conf seçicileri; fast 2 + full-only 9 = 11/11 .NET test, web 6 test `[fast]` | PASS |
+| AC-11 | Gözlem: `check.yml` her push/PR'da `./scripts/check` (full); bu branch'te 4 yeşil koşu; kırmızı yarısı yerelde gözlendi (K3, K5, K6), kırmızı CI koşusu yok (VERIFY L-2 noise) | PASS |
+
+UI: S-1…S-4 + Yükleniyor agent-captured, judged by seyituludag0 at SHIP, 2026-12-12 (mockup sürümü `1797065156-1102`).
+Ertelenenler: B-10…B-20 (`specs/backlog.md`); triage kaydı `specs/plans/0001-plan.md` › Triage.
+
 ## Definition of Done
-- [ ] Every acceptance criterion mapped to proof (test or reproducible observation)
-- [ ] `scripts/check` green
-- [ ] Independent review done; real findings fixed, noise rejected with written rationale, deferred ones in `specs/backlog.md`
-- [ ] Docs / ADRs updated if behavior or architecture changed
-- [ ] Spec moved to `specs/done/` (it becomes immutable there)
+- [x] Every acceptance criterion mapped to proof (test or reproducible observation)
+- [x] `scripts/check` green
+- [x] Independent review done; real findings fixed, noise rejected with written rationale, deferred ones in `specs/backlog.md`
+- [x] Docs / ADRs updated if behavior or architecture changed
+- [x] Spec moved to `specs/done/` (it becomes immutable there)
 
 ## Scorecard (fill at ship — honest numbers make the process improvable)
 | Metric | Value |
 |---|---|
-| Spec revisions | |
-| Fix rounds | |
-| Review findings: real / noise / deferred | |
-| Regressions introduced | |
-| Bugs escaped to production | |
+| Spec revisions | 0 |
+| Fix rounds | 0 |
+| Review findings: real / noise / deferred | review 0 / 1 / 10 · VERIFY 0 / 4 / 1 |
+| Regressions introduced | 0 |
+| Bugs escaped to production | 0 (henüz üretim yok) |
