@@ -2,8 +2,8 @@ import react from '@vitejs/plugin-react';
 import { loadEnv } from 'vite';
 import { defineConfig } from 'vitest/config';
 
-// Development only: the SPA proxies the API to the Host (dotnet run). Same-origin serving in
-// production comes with the identity spec (plan 0001, risk R-7).
+// Development only: the SPA proxies the API to the Host (dotnet run). In production the Host serves
+// the SPA from the same origin (spec 0002; `dotnet publish` ships web/dist as wwwroot).
 export default defineConfig(({ mode }) => ({
   plugins: [react()],
   server: {
