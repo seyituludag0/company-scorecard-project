@@ -8,7 +8,8 @@ React SPA, tek PostgreSQL veritabanı, çok kiracılı SaaS. Modüller aynı sü
 yalnız `Contracts` arayüzleri üzerinden konuşur; zincir (teklif → iş → plan → tahsilat → hedef)
 tek transaction'da tutarlı kalır. Gerekçe: kurum başına ≤10 kullanıcı ve ≤2.000 teklif/yıl için
 servis ayrımı yalnız maliyettir (ADR 0001). Kiracı izolasyonu iki katmanlıdır: EF Core global
-query filter + PostgreSQL Row-Level Security (ADR 0002).
+query filter + PostgreSQL Row-Level Security (ADR 0002). Kullanıcılar, kiracı RLS'inin dışında ayrı
+`identity` şemasında ve yalnız `scorecard_identity` rolünün erişebildiği tablolarda durur (ADR 0004).
 
 Depo düzeni: `src/` (backend modülleri + host), `tests/` (backend testleri), `web/` (React SPA).
 SPA, API ile aynı origin'den sunulur.
@@ -17,7 +18,7 @@ SPA, API ile aynı origin'den sunulur.
 
 | Module | Single responsibility | Owns |
 |---|---|---|
-| `Organizations` | Kiracı, kullanıcı, rol, kimlik doğrulama, kurum ayarları, gider kategorileri | Organization, User |
+| `Organizations` | Kiracı, kullanıcı, rol, kimlik doğrulama (kayıt, giriş, çıkış, oturum), kurum ayarları, gider kategorileri | Organization, User (`identity` şeması) |
 | `Customers` | Müşteri kartı | Customer |
 | `Quotes` | Teklif yaşam döngüsü, revizyon zinciri, kazanma oranı | Quote, QuoteRevision |
 | `Jobs` | İş, dağıtım şablonları, gelir planı satırları, tahsilat | Job, RevenueLine |

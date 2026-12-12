@@ -59,3 +59,5 @@ fix-2 lands here with `Deferred by: auto`). Nothing lands here without that deci
   — Recommendation: e-posta gönderme altyapısı (haftalık karne e-postası) ile birlikte bir spec: kayıtta doğrulama bağlantısı, parola sıfırlama akışı — Deferred by: seyituludag0, 2026-12-12, e-posta altyapısı yok; spec 0002 bilinçli sınır
 - **B-22** — Oran sınırı ters vekil (proxy) arkasında gerçek istemci IP'sini okumuyor — Source: spec 0002, ANALYZE self-critique (2026-12-12) — Severity: Low
   — Recommendation: dağıtım spec'inde forwarded-headers yapılandırması (yalnız güvenilen vekillerden) + oran sınırının gerçek IP'yi sayması — Deferred by: seyituludag0, 2026-12-12, dağıtım kapsamı dışında
+- **B-23** — Kayıtsız e-posta kilidi bellekte: birden çok uygulama örneğinde paylaşılmaz, yeniden başlatmada sıfırlanır — Source: spec 0002, plan R-4 (src/Scorecard.Organizations/Identity/UnknownAccountLockout.cs) — Severity: Low
+  — Recommendation: ikinci örnekten önce paylaşılan depoya (PostgreSQL tablosu ya da önbellek) taşı — Deferred by: seyituludag0, 2026-12-12, plan onayında kabul (v1 tek örnek)

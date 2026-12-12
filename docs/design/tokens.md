@@ -19,6 +19,10 @@
 | `--color-text` | `#0F172A` | Ana metin |
 | `--color-text-muted` | `#64748B` | İkincil metin, alt başlık |
 | `--color-danger-*` | `#FEF2F2` / `#FECACA` / `#991B1B` / `#DC2626` | Hata paneli, GECİKTİ rozeti |
+| `--color-danger-field` / `-field-text` | `#DC2626` / `#B91C1C` | Hatalı alan kenarlığı ve alan hata metni |
+| `--color-warning-bg` / `-border` / `-text` | `#FFFBEB` / `#FDE68A` / `#92400E` | Uyarı paneli (geçici kilit, oran sınırı) |
+| `--color-text-secondary` | `#475569` | İkincil metin — açık zeminde AA (spec 0002 ekranları; B-11) |
+| `--color-control-border` | `#CBD5E1` | Form alanı kenarlığı |
 
 Durum rozetleri (brief Ekran 2–3, ilgili spec'lerde kullanılacak): TASLAK gri, GÖNDERİLDİ mavi,
 REVİZYONDA amber, KAZANILDI / TAHSİL EDİLDİ yeşil, KAYBEDİLDİ / GECİKTİ kırmızı, BEKLİYOR açık mavi.

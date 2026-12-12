@@ -28,6 +28,12 @@
 - **Varsayılan red:** her endpoint açık bir policy taşır; fallback policy kimliği doğrulanmamışı
   reddeder (mimari test, `docs/architecture.md`).
 - **Kiracı bağlamı** yalnız oturumdan gelir; URL'den veya gövdeden alınan `org_id` yok sayılır.
+- **Kimlik deposu (ADR 0004):** kullanıcılar `identity` şemasında; yalnız `scorecard_identity` rolü erişir,
+  `scorecard_app` erişemez. Bağlantılar: `ConnectionStrings:Scorecard` (uygulama), `ConnectionStrings:Identity` (kimlik).
+- **Oturum ayrıntıları (spec 0002):** 8 saat kayan, "Beni hatırla" 14 gün mutlak; güvenlik damgası her
+  istekte doğrulanır, çıkışta yenilenir (tüm cihazlar kapanır). Kimliksiz istek 401, yetkisiz 403;
+  yönlendirme yok. Giriş/kayıt IP başına dakikada 10 deneme; 5 başarısız denemede 15 dk kilit (kayıtsız
+  e-postalar dahil, aynı yanıt). Durum değiştiren istekler `X-XSRF-TOKEN` başlığı taşır.
 - **Rol matrisi** (yetki sunucuda zorlanır; UI'daki gizleme kolaylıktır, güvenlik değildir):
 
 | İşlem | Sahip | Satış | Finans | Görüntüleyici |
