@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
 using Scorecard.Organizations;
+using Scorecard.Organizations.Identity;
 using Scorecard.Shared.Kernel;
 using Testcontainers.PostgreSql;
 
@@ -10,13 +11,14 @@ namespace Scorecard.Host.IntegrationTests;
 
 /// <summary>
 /// One fresh PostgreSQL 18 per test run (docs/testing.md, Resource hygiene 5), stopped at the end.
-/// Sets up the roles of ADR 0002 and applies the migrations as the table owner.
+/// Sets up the roles of ADR 0002 and 0004 and applies the migrations as the table owner.
 /// </summary>
 public sealed class PostgresFixture : IAsyncLifetime
 {
     private const string Database = "scorecard";
     private const string OwnerPassword = "owner_test";
     private const string AppPassword = "app_test";
+    private const string IdentityPassword = "identity_test";
 
     private readonly PostgreSqlContainer _container = new PostgreSqlBuilder("postgres:18-alpine")
         .WithDatabase(Database)
@@ -25,6 +27,8 @@ public sealed class PostgresFixture : IAsyncLifetime
     public string OwnerConnectionString { get; private set; } = string.Empty;
 
     public string AppConnectionString { get; private set; } = string.Empty;
+
+    public string IdentityConnectionString { get; private set; } = string.Empty;
 
     public async ValueTask InitializeAsync()
     {
@@ -38,6 +42,7 @@ public sealed class PostgresFixture : IAsyncLifetime
                 $"""
                 CREATE ROLE scorecard_owner LOGIN PASSWORD '{OwnerPassword}' NOSUPERUSER;
                 CREATE ROLE scorecard_app LOGIN PASSWORD '{AppPassword}' NOSUPERUSER NOBYPASSRLS;
+                CREATE ROLE scorecard_identity LOGIN PASSWORD '{IdentityPassword}' NOSUPERUSER NOBYPASSRLS;
                 ALTER DATABASE {Database} OWNER TO scorecard_owner;
                 """,
                 connection);
@@ -46,10 +51,20 @@ public sealed class PostgresFixture : IAsyncLifetime
 
         OwnerConnectionString = WithUser(superuser, "scorecard_owner", OwnerPassword);
         AppConnectionString = WithUser(superuser, "scorecard_app", AppPassword);
+        IdentityConnectionString = WithUser(superuser, "scorecard_identity", IdentityPassword);
 
         var options = new DbContextOptionsBuilder<OrganizationsDbContext>().UseNpgsql(OwnerConnectionString).Options;
-        await using var db = new OrganizationsDbContext(options, new TenantContext());
-        await db.Database.MigrateAsync();
+        await using (var db = new OrganizationsDbContext(options, new TenantContext()))
+        {
+            await db.Database.MigrateAsync();
+        }
+
+        // ADR 0004: the identity schema references organizations, so it migrates second.
+        var identityOptions = new DbContextOptionsBuilder<IdentityStoreDbContext>()
+            .UseNpgsql(OwnerConnectionString, npgsql => npgsql.MigrationsHistoryTable("__EFMigrationsHistory", IdentityStoreDbContext.Schema))
+            .Options;
+        await using var identity = new IdentityStoreDbContext(identityOptions);
+        await identity.Database.MigrateAsync();
     }
 
     public async ValueTask DisposeAsync() => await _container.DisposeAsync();
