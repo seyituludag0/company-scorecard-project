@@ -1,6 +1,8 @@
-import { act, render, screen, within } from '@testing-library/react';
+import { act, cleanup, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
+import { App } from '../App';
+import type { SessionUser } from '../auth/useSession';
 import { AppShell } from './AppShell';
 
 const PHONE_QUERY = '(max-width: 767.98px)';
@@ -99,3 +101,120 @@ describe('AppShell (spec 0001)', () => {
     expect(screen.getByRole('button', { name: 'Menüyü aç' })).toHaveAttribute('aria-expanded', 'false');
   });
 });
+
+const SELIM: SessionUser = {
+  displayName: 'Selim Boreas',
+  email: 'selim@boreas.com.tr',
+  role: 'Owner',
+  orgName: 'Boreas Mühendislik A.Ş.',
+};
+
+/** The API as the SPA sees it: one session that sign-out ends. */
+function stubApi(signedIn: boolean) {
+  let session = signedIn;
+  const fetch = vi.fn((input: RequestInfo | URL) => {
+    const url = String(input);
+    if (url === '/api/auth/me') {
+      return Promise.resolve(
+        session ? new Response(JSON.stringify(SELIM), { status: 200 }) : new Response(null, { status: 401 }),
+      );
+    }
+    if (url === '/api/auth/logout') {
+      session = false;
+      return Promise.resolve(new Response(null, { status: 204 }));
+    }
+    if (url === '/health') return Promise.resolve(new Response('Healthy', { status: 200 }));
+    return Promise.resolve(new Response(null, { status: 204 }));
+  });
+  vi.stubGlobal('fetch', fetch);
+  return fetch;
+}
+
+function renderAppAt(path: string) {
+  window.history.pushState({}, '', path);
+  render(<App />);
+}
+
+describe('App and AppShell (spec 0002)', () => {
+  it('AC9 unauthenticated shows login; signed in on login path shows Karne', async () => {
+    stubViewport(false);
+    stubApi(false);
+    renderAppAt('/');
+    expect(await screen.findByRole('heading', { name: 'Giriş yap' })).toBeInTheDocument();
+    expect(window.location.pathname).toBe('/giris');
+    expect(screen.queryByRole('navigation', { name: 'Ana menü' })).not.toBeInTheDocument();
+    cleanupApp();
+
+    stubApi(true);
+    renderAppAt('/kayit');
+    expect(await screen.findByRole('heading', { name: 'Karne', level: 1 })).toBeInTheDocument();
+    expect(window.location.pathname).toBe('/');
+  });
+
+  it('AC11 user menu shows name, role, avatar, email; keyboard and Escape', async () => {
+    stubViewport(false);
+    render(
+      <AppShell user={SELIM} onLogout={() => {}}>
+        <p>içerik</p>
+      </AppShell>,
+    );
+
+    const button = screen.getByRole('button', { name: /Selim Boreas/ });
+    expect(button).toHaveTextContent('Şirket Sahibi');
+    expect(button).toHaveTextContent('SB');
+    expect(button).toHaveAttribute('aria-expanded', 'false');
+
+    button.focus();
+    await userEvent.keyboard('{Enter}');
+    const menu = screen.getByRole('menu', { name: 'Kullanıcı menüsü' });
+    expect(button).toHaveAttribute('aria-expanded', 'true');
+    expect(menu).toHaveTextContent('selim@boreas.com.tr');
+    expect(within(menu).getByRole('menuitem', { name: 'Çıkış yap' })).toBeInTheDocument();
+
+    await userEvent.keyboard('{Escape}');
+    expect(screen.queryByRole('menu')).not.toBeInTheDocument();
+    expect(button).toHaveAttribute('aria-expanded', 'false');
+    expect(button).toHaveFocus();
+  });
+
+  it('AC11 phone menu shows user, org and logout', async () => {
+    stubViewport(true);
+    render(
+      <AppShell user={SELIM} onLogout={() => {}}>
+        <p>içerik</p>
+      </AppShell>,
+    );
+
+    await userEvent.click(screen.getByRole('button', { name: 'Menüyü aç' }));
+
+    expect(screen.getByText('Selim Boreas')).toBeInTheDocument();
+    expect(screen.getByText('Şirket Sahibi · Boreas Mühendislik A.Ş.')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Çıkış yap' })).toBeInTheDocument();
+  });
+
+  it('AC8 logout from user menu and phone menu shows login', async () => {
+    stubViewport(false);
+    const fetch = stubApi(true);
+    renderAppAt('/');
+    await userEvent.click(await screen.findByRole('button', { name: /Selim Boreas/ }));
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Çıkış yap' }));
+
+    expect(await screen.findByRole('heading', { name: 'Giriş yap' })).toBeInTheDocument();
+    expect(window.location.pathname).toBe('/giris');
+    expect(fetch).toHaveBeenCalledWith('/api/auth/logout', expect.objectContaining({ method: 'POST' }));
+    cleanupApp();
+
+    stubViewport(true);
+    stubApi(true);
+    renderAppAt('/');
+    await userEvent.click(await screen.findByRole('button', { name: 'Menüyü aç' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Çıkış yap' }));
+
+    expect(await screen.findByRole('heading', { name: 'Giriş yap' })).toBeInTheDocument();
+  });
+});
+
+function cleanupApp() {
+  cleanup();
+  vi.unstubAllGlobals();
+}

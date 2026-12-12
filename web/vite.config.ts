@@ -7,7 +7,12 @@ import { defineConfig } from 'vitest/config';
 export default defineConfig(({ mode }) => ({
   plugins: [react()],
   server: {
-    proxy: { '/health': loadEnv(mode, '.', '').SCORECARD_API || 'http://localhost:5000' },
+    proxy: Object.fromEntries(
+      ['/health', '/api'].map((path) => [
+        path,
+        loadEnv(mode, '.', '').SCORECARD_API || 'http://localhost:5000',
+      ]),
+    ),
   },
   test: {
     environment: 'jsdom',

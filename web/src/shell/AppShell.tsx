@@ -1,5 +1,7 @@
 import { useEffect, useState, useSyncExternalStore, type ReactNode } from 'react';
+import { ROLE_NAMES, type SessionUser } from '../auth/useSession';
 import { NavMenu } from './NavMenu';
+import { initials, UserMenu } from './UserMenu';
 
 /** Below 768px the phone layout applies (spec 0001, AC-8). */
 const PHONE_QUERY = '(max-width: 767.98px)';
@@ -22,7 +24,23 @@ function Brand() {
   );
 }
 
-export function AppShell({ children }: { children: ReactNode }) {
+/** Signed-in user and sign-out (spec 0002); without them the shell shows no user area. */
+interface ShellProps {
+  children: ReactNode;
+  user?: SessionUser;
+  onLogout?: () => void;
+}
+
+function Footer({ user }: { user?: SessionUser }) {
+  return (
+    <div className="sidebar__footer">
+      Şirket Karnesi v1.0
+      {user && <div>{user.orgName}</div>}
+    </div>
+  );
+}
+
+export function AppShell({ children, user, onLogout }: ShellProps) {
   const isPhone = useIsPhone();
   const [menuOpen, setMenuOpen] = useState(false);
 
@@ -63,7 +81,26 @@ export function AppShell({ children }: { children: ReactNode }) {
         {menuOpen ? (
           <div id="phone-menu" className="sidebar">
             <NavMenu />
-            <div className="sidebar__footer">Şirket Karnesi v1.0</div>
+            {user && onLogout ? (
+              <div className="phone-user">
+                <div className="phone-user__who">
+                  <span className="avatar" aria-hidden="true">
+                    {initials(user.displayName)}
+                  </span>
+                  <div>
+                    <div className="phone-user__name">{user.displayName}</div>
+                    <div className="phone-user__meta">
+                      {ROLE_NAMES[user.role]} · {user.orgName}
+                    </div>
+                  </div>
+                </div>
+                <button type="button" className="phone-user__logout" onClick={onLogout}>
+                  Çıkış yap
+                </button>
+              </div>
+            ) : (
+              <Footer />
+            )}
           </div>
         ) : (
           <main className="content">{children}</main>
@@ -77,10 +114,13 @@ export function AppShell({ children }: { children: ReactNode }) {
       <aside className="sidebar">
         <Brand />
         <NavMenu />
-        <div className="sidebar__footer">Şirket Karnesi v1.0</div>
+        <Footer user={user} />
       </aside>
       <div className="content">
-        <header className="topbar">Karne</header>
+        <header className="topbar">
+          <span>Karne</span>
+          {user && onLogout && <UserMenu user={user} onLogout={onLogout} />}
+        </header>
         <main>{children}</main>
       </div>
     </div>
