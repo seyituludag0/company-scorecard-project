@@ -38,6 +38,29 @@ public sealed class TenantContextTests(PostgresFixture db)
         Assert.Equal(HttpStatusCode.NotFound, other.StatusCode);
     }
 
+    [Fact]
+    public async Task L3_identity_role_cannot_touch_migration_history_and_app_role_cannot_reach_users()
+    {
+        await using var connection = new NpgsqlConnection(db.SuperuserConnectionString);
+        await connection.OpenAsync(TestContext.Current.CancellationToken);
+
+        async Task<bool> CanAsync(string role, string table, string privilege)
+        {
+            await using var command = new NpgsqlCommand("SELECT has_table_privilege(@role, @table, @privilege)", connection);
+            command.Parameters.AddWithValue("role", role);
+            command.Parameters.AddWithValue("table", table);
+            command.Parameters.AddWithValue("privilege", privilege);
+            return (bool)(await command.ExecuteScalarAsync(TestContext.Current.CancellationToken))!;
+        }
+
+        foreach (var privilege in new[] { "SELECT", "INSERT", "UPDATE", "DELETE" })
+        {
+            Assert.False(await CanAsync("scorecard_identity", "identity.\"__EFMigrationsHistory\"", privilege), privilege);
+            Assert.False(await CanAsync("scorecard_app", "identity.\"AspNetUsers\"", privilege), privilege);
+            Assert.True(await CanAsync("scorecard_identity", "identity.\"AspNetUsers\"", privilege), privilege);
+        }
+    }
+
     private async Task<(string Email, Guid OrgId)> SignUpAsync(AuthClient client, string orgName)
     {
         var email = $"kiraci.{Guid.NewGuid():N}@boreas.com.tr";

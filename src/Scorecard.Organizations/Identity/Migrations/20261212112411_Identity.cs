@@ -152,6 +152,8 @@ namespace Scorecard.Organizations.Identity.Migrations
                 """);
             migrationBuilder.Sql("GRANT USAGE ON SCHEMA identity TO scorecard_identity;");
             migrationBuilder.Sql("GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA identity TO scorecard_identity;");
+            // The runtime role never touches migration history (least privilege; review round 1, L-3).
+            migrationBuilder.Sql("REVOKE ALL ON identity.\"__EFMigrationsHistory\" FROM scorecard_identity;");
         }
 
         /// <inheritdoc />
