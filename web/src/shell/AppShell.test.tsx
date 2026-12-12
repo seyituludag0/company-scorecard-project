@@ -166,13 +166,14 @@ describe('App and AppShell (spec 0002)', () => {
 
     button.focus();
     await userEvent.keyboard('{Enter}');
-    const menu = screen.getByRole('menu', { name: 'Kullanıcı menüsü' });
+    const panel = document.getElementById(button.getAttribute('aria-controls')!)!;
     expect(button).toHaveAttribute('aria-expanded', 'true');
-    expect(menu).toHaveTextContent('selim@boreas.com.tr');
-    expect(within(menu).getByRole('menuitem', { name: 'Çıkış yap' })).toBeInTheDocument();
+    expect(panel).toHaveTextContent('selim@boreas.com.tr');
+    expect(within(panel).getByRole('button', { name: 'Çıkış yap' })).toBeInTheDocument();
+    expect(screen.queryByRole('menu')).not.toBeInTheDocument(); // a disclosure, not an ARIA menu (L-5)
 
     await userEvent.keyboard('{Escape}');
-    expect(screen.queryByRole('menu')).not.toBeInTheDocument();
+    expect(screen.queryByText('selim@boreas.com.tr')).not.toBeInTheDocument();
     expect(button).toHaveAttribute('aria-expanded', 'false');
     expect(button).toHaveFocus();
   });
@@ -197,7 +198,7 @@ describe('App and AppShell (spec 0002)', () => {
     const fetch = stubApi(true);
     renderAppAt('/');
     await userEvent.click(await screen.findByRole('button', { name: /Selim Boreas/ }));
-    await userEvent.click(screen.getByRole('menuitem', { name: 'Çıkış yap' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Çıkış yap' }));
 
     expect(await screen.findByRole('heading', { name: 'Giriş yap' })).toBeInTheDocument();
     expect(window.location.pathname).toBe('/giris');

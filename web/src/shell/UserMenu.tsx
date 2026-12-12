@@ -10,7 +10,10 @@ export function initials(name: string): string {
     .join('');
 }
 
-/** Top bar user area — spec 0002, S-5: name, role, avatar; the menu holds the e-mail and Çıkış. */
+/**
+ * Top bar user area — spec 0002, S-5: name, role, avatar; the panel holds the e-mail and Çıkış.
+ * A disclosure (button + controlled panel), not an ARIA menu (review round 1, L-5).
+ */
 export function UserMenu({
   user,
   onLogout,
@@ -42,7 +45,6 @@ export function UserMenu({
         ref={buttonRef}
         type="button"
         className="user-menu__button"
-        aria-haspopup="menu"
         aria-expanded={open}
         aria-controls={menuId}
         onClick={() => setOpen((o) => !o)}
@@ -56,9 +58,9 @@ export function UserMenu({
         </span>
       </button>
       {open && (
-        <div id={menuId} role="menu" aria-label="Kullanıcı menüsü" className="user-menu__panel">
+        <div id={menuId} className="user-menu__panel">
           <div className="user-menu__email">{user.email}</div>
-          <button type="button" role="menuitem" className="user-menu__item" onClick={onLogout}>
+          <button type="button" className="user-menu__item" onClick={onLogout}>
             Çıkış yap
           </button>
           {error && (
