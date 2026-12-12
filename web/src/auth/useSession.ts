@@ -43,12 +43,18 @@ export function useSession() {
     }
   }, []);
 
-  const logout = useCallback(async () => {
+  /** True when the server ended the session (or had none); otherwise the session is kept (review round 1, L-2). */
+  const logout = useCallback(async (): Promise<boolean> => {
     try {
-      await postJson('/api/auth/logout', {});
-    } finally {
-      setSession({ state: 'anonymous' });
+      const response = await postJson('/api/auth/logout', {});
+      if (response.ok || response.status === 401) {
+        setSession({ state: 'anonymous' });
+        return true;
+      }
+    } catch {
+      // unreachable server: the session may still be valid
     }
+    return false;
   }, []);
 
   useEffect(() => {

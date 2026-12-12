@@ -11,7 +11,15 @@ export function initials(name: string): string {
 }
 
 /** Top bar user area — spec 0002, S-5: name, role, avatar; the menu holds the e-mail and Çıkış. */
-export function UserMenu({ user, onLogout }: { user: SessionUser; onLogout: () => void }) {
+export function UserMenu({
+  user,
+  onLogout,
+  error,
+}: {
+  user: SessionUser;
+  onLogout: () => void;
+  error?: string;
+}) {
   const [open, setOpen] = useState(false);
   const menuId = useId();
   const buttonRef = useRef<HTMLButtonElement>(null);
@@ -53,6 +61,11 @@ export function UserMenu({ user, onLogout }: { user: SessionUser; onLogout: () =
           <button type="button" role="menuitem" className="user-menu__item" onClick={onLogout}>
             Çıkış yap
           </button>
+          {error && (
+            <p role="alert" className="user-menu__error">
+              {error}
+            </p>
+          )}
         </div>
       )}
     </div>

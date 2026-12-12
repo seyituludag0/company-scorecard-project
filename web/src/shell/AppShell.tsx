@@ -29,6 +29,8 @@ interface ShellProps {
   children: ReactNode;
   user?: SessionUser;
   onLogout?: () => void;
+  /** Shown where Çıkış was chosen when the server did not end the session. */
+  logoutError?: string;
 }
 
 function Footer({ user }: { user?: SessionUser }) {
@@ -40,7 +42,7 @@ function Footer({ user }: { user?: SessionUser }) {
   );
 }
 
-export function AppShell({ children, user, onLogout }: ShellProps) {
+export function AppShell({ children, user, onLogout, logoutError }: ShellProps) {
   const isPhone = useIsPhone();
   const [menuOpen, setMenuOpen] = useState(false);
 
@@ -97,6 +99,11 @@ export function AppShell({ children, user, onLogout }: ShellProps) {
                 <button type="button" className="phone-user__logout" onClick={onLogout}>
                   Çıkış yap
                 </button>
+                {logoutError && (
+                  <p role="alert" className="phone-user__error">
+                    {logoutError}
+                  </p>
+                )}
               </div>
             ) : (
               <Footer />
@@ -119,7 +126,7 @@ export function AppShell({ children, user, onLogout }: ShellProps) {
       <div className="content">
         <header className="topbar">
           <span>Karne</span>
-          {user && onLogout && <UserMenu user={user} onLogout={onLogout} />}
+          {user && onLogout && <UserMenu user={user} onLogout={onLogout} error={logoutError} />}
         </header>
         <main>{children}</main>
       </div>

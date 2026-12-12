@@ -214,6 +214,27 @@ describe('App and AppShell (spec 0002)', () => {
   });
 });
 
+describe('Sign-out failure (spec 0002, review round 1 L-2)', () => {
+  it('L2 a failed sign-out keeps the session and says so', async () => {
+    stubViewport(false);
+    const api = stubApi(true);
+    renderAppAt('/');
+    const healthy = api.getMockImplementation()!;
+    api.mockImplementation((input: RequestInfo | URL) =>
+      String(input) === '/api/auth/logout'
+        ? Promise.resolve(new Response(null, { status: 500 }))
+        : healthy(input),
+    );
+
+    await userEvent.click(await screen.findByRole('button', { name: /Selim Boreas/ }));
+    await userEvent.click(screen.getByText('Çıkış yap'));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Çıkış yapılamadı');
+    expect(screen.queryByRole('heading', { name: 'Giriş yap' })).not.toBeInTheDocument();
+    expect(window.location.pathname).toBe('/');
+  });
+});
+
 function cleanupApp() {
   cleanup();
   vi.unstubAllGlobals();
