@@ -35,7 +35,12 @@ export function SignupScreen({ onSignedIn }: { onSignedIn: () => Promise<void> }
         const found = await fieldErrors(response);
         setErrors(found);
         const first = FIELDS.find((f) => found[f.name]);
-        if (first) formRef.current?.querySelector<HTMLInputElement>(`[name="${first.name}"]`)?.focus();
+        if (first) {
+          formRef.current?.querySelector<HTMLInputElement>(`[name="${first.name}"]`)?.focus();
+        } else {
+          // A refusal that names no field (e.g. the XSRF check): never fail silently (review round 1, L-6).
+          setNotice('Kayıt tamamlanamadı. Sayfayı yenileyip tekrar deneyin.');
+        }
       } else if (response.status === 429) {
         setNotice('Çok fazla deneme. Lütfen biraz sonra tekrar deneyin.');
       } else {

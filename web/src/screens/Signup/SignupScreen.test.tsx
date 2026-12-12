@@ -43,4 +43,27 @@ describe('SignupScreen (spec 0002)', () => {
     expect(orgName).toHaveFocus();
     expect(onSignedIn).not.toHaveBeenCalled();
   });
+
+  it('L6 a 400 without field errors still tells the user', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn((input: RequestInfo | URL) =>
+        Promise.resolve(
+          String(input).endsWith('/antiforgery')
+            ? new Response(null, { status: 204 })
+            : new Response(JSON.stringify({ status: 400, title: 'Geçersiz istek.' }), { status: 400 }),
+        ),
+      ),
+    );
+    render(
+      <MemoryRouter>
+        <SignupScreen onSignedIn={() => Promise.resolve()} />
+      </MemoryRouter>,
+    );
+
+    await userEvent.click(screen.getByRole('button', { name: 'Kurumu oluştur' }));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Kayıt tamamlanamadı');
+    expect(screen.getByRole('button', { name: 'Kurumu oluştur' })).toBeEnabled();
+  });
 });
