@@ -64,6 +64,33 @@ public sealed class LoginTests(PostgresFixture db)
     }
 
     [Fact]
+    public async Task AC5_successful_sign_in_resets_the_failure_count()
+    {
+        await using var client = new AuthClient(db);
+        var email = await RegisteredAsync(client);
+
+        for (var i = 1; i <= 4; i++)
+        {
+            (await client.LoginAsync(email, "yanlis-parola-1")).Dispose();
+        }
+
+        using (var success = await client.LoginAsync(email))
+        {
+            Assert.Equal(HttpStatusCode.NoContent, success.StatusCode);
+        }
+
+        Assert.Equal(0, await ScalarAsync<int>("""SELECT "AccessFailedCount" FROM identity."AspNetUsers" WHERE "Email" = @p""", email));
+        (await client.LogoutAsync()).Dispose();
+
+        // Without the reset, the first of these would be the fifth failure and lock the account.
+        for (var i = 1; i <= 4; i++)
+        {
+            using var failure = await client.LoginAsync(email, "yanlis-parola-1");
+            Assert.Equal(HttpStatusCode.Unauthorized, failure.StatusCode);
+        }
+    }
+
+    [Fact]
     public async Task AC5_unknown_email_locks_alike()
     {
         var clock = new FakeTimeProvider(TimeProvider.System.GetUtcNow());
