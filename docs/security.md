@@ -1,19 +1,52 @@
 # Security
 
-> **Template — filled during bootstrap.** Baseline rules agents must honor in every plan and review.
+> Ajanların her planda ve review'da uyduğu temel kurallar (bootstrap 2026-12-12).
+> Hassas alanlar: kiracı izolasyonu, kimlik ve yetkilendirme, kişisel veri (`docs/domain.md`).
 
 ## Secrets
 - Secrets never enter the repo, specs, prompts, or chat. `.env` is gitignored; provide `.env.example`.
 - Agents never print secret values, even when debugging.
+- Yerelde .NET user-secrets, ortamlarda ortam değişkenleri. Bağlantı dizgeleri ve OIDC client secret'ları koda girmez.
 
 ## Input & output
-<!-- Validation strategy at boundaries; what is escaped/encoded; what never leaks in error messages. -->
+- Doğrulama API sınırında; domain tipleri geçersiz durumda oluşturulamaz.
+- **Excel içe aktarım:** yalnız `.xlsx`, en fazla 5 MB ve 5.000 satır; formüller değer olarak okunur,
+  makro/dış bağlantı çalıştırılmaz; satır bazında hata raporu; hepsi-ya-hiç (tek transaction).
+- Excel/CSV dışa aktarımda formula injection'a karşı `= + - @` ile başlayan hücreler escape edilir.
+- React escape'i varsayılan; `dangerouslySetInnerHTML` yasak (ESLint).
+- Hata yanıtları `docs/conventions.md` Error handling'e uyar: başka kurumun kaydı → 404; stack
+  trace, SQL ve iç bilgi sızmaz.
+- **KVKK:** loglarda e-posta, parola, müşteri iletişim bilgisi yazılmaz (structured logging + maskeleme).
+  Kurum silindiğinde kurumun tüm verisi silinir.
 
 ## AuthN / AuthZ
-<!-- Who may call what; where authorization is enforced; default-deny statements. -->
+- **Kimlik doğrulama:** ASP.NET Core Identity ile e-posta + parola (Identity varsayılan hash, en az
+  10 karakter) ve Google / Microsoft (OIDC). SSO v2.
+- **Oturum:** HttpOnly + Secure + SameSite=Lax cookie; token localStorage'a konmaz. SPA ve API aynı
+  origin — CORS kapalı; durum değiştiren isteklerde antiforgery token.
+- Girişte rate limit ve başarısız denemelerde hesap kilitleme.
+- **Varsayılan red:** her endpoint açık bir policy taşır; fallback policy kimliği doğrulanmamışı
+  reddeder (mimari test, `docs/architecture.md`).
+- **Kiracı bağlamı** yalnız oturumdan gelir; URL'den veya gövdeden alınan `org_id` yok sayılır.
+- **Rol matrisi** (yetki sunucuda zorlanır; UI'daki gizleme kolaylıktır, güvenlik değildir):
+
+| İşlem | Sahip | Satış | Finans | Görüntüleyici |
+|---|---|---|---|---|
+| Karne ve tüm listeleri görme | ✓ | ✓ | ✓ | ✓ |
+| Müşteri ve teklif yönetimi | ✓ | ✓ | — | — |
+| İş açma (teklifsiz), gelir planı, tahsilat, gider | ✓ | — | ✓ | — |
+| Hedef koyma / değiştirme | ✓ | — | — | — |
+| Kullanıcı, rol, kurum ayarları | ✓ | — | — | — |
+| Excel içe aktarım | ✓ | müşteri + teklif | gider | — |
+
+Teklifi KAZANILDI yapan Satış kullanıcısı, BR-5 gereği aynı işlemde İş'i de açar.
 
 ## Dependencies
-<!-- Policy for adding new dependencies: who approves, what gets checked (license, maintenance, CVEs). -->
+- Yeni NuGet/npm paketi plan aşamasında gerekçesiyle önerilir; plan onayıyla kabul edilir.
+- Lisans: MIT, Apache-2.0, BSD, ISC. GPL/AGPL ve ticari lisanslı paket yasak.
+- Son 12 ayda bakım görmüş olmalı.
+- Bilinen açık: `dotnet list package --vulnerable --include-transitive` ve `npm audit --audit-level=high`
+  check'in full profilinde çalışır; yüksek/kritik bulgu check'i kırar.
 
 ## Review lens
 Security is a mandatory dimension of every independent review (see `prompts/review.md`), not a
