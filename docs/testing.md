@@ -1,6 +1,6 @@
 # Testing
 
-> **Template — filled during bootstrap.**
+> Bootstrap 2026-12-12 ile dolduruldu (Frameworks & layout, What must be tested); diğer bölümler ANEW kuralıdır.
 
 ## The contract
 - Every acceptance criterion maps to at least one test (criterion ↔ test map lives in the plan).
@@ -8,11 +8,34 @@
 - The whole suite runs inside `scripts/check` — one command, everywhere.
 
 ## Frameworks & layout
-<!-- Test framework(s), where tests live, naming pattern. -->
+
+| Katman | Araç | Yer | Profil |
+|---|---|---|---|
+| Unit (domain) | xUnit v3 | `tests/<Modül>.Tests` | `[fast]` |
+| Mimari | NetArchTest | `tests/Architecture.Tests` | `[fast]` |
+| Entegrasyon (API + DB) | xUnit v3 + `WebApplicationFactory` + Testcontainers PostgreSQL 18; `[Trait("Category","Integration")]` | `tests/<Modül>.IntegrationTests` | yalnız full |
+| Component (UI) | Vitest + React Testing Library (jsdom) | `web/src/**/*.test.tsx` | `[fast]` |
+| e2e | **Yok** (bootstrap kararı) | — | — |
+
+- Fast/full ayrımı selector ile: fast `--filter "Category!=Integration"`, full-only adım
+  `--filter "Category=Integration"` (Two speeds, kural 4).
+- Entegrasyon testleri asla SQLite / EF InMemory kullanmaz; RLS ve kiracı izolasyonu yalnız gerçek PostgreSQL'de kanıtlanır.
+- **Determinizm:** backend `FakeTimeProvider` (sabit saat), `TZ=Europe/Istanbul`, kültür `tr-TR`,
+  sabit random seed; frontend Vitest fake timers, `TZ`/locale sabit, animasyon kapalı
+  (`prefers-reduced-motion` + `VITE_DISABLE_MOTION=1`). Dış servisler (e-posta, OIDC) stub'lanır.
+- **Veri hijyeni:** her entegrasyon koşusu kendi Testcontainers PostgreSQL'iyle temiz başlar; koşu
+  sonunda container durdurulur.
+- **UI ekran görüntüsü:** VERIFY oturumu headless Playwright script'iyle, check dışında, geçici dizinde alır.
 
 ## What must be tested
-<!-- e.g. every business rule (BR-n), every boundary/forbidden dependency; the e2e journeys and
-     budget, if the project has e2e at all (Test layers). -->
+- Her iş kuralı (`docs/domain.md` BR-n) en az bir unit testle; test adı BR numarasını taşır.
+- Her yasak bağımlılık (`docs/architecture.md`) bir mimari testle.
+- Her endpoint için: en az bir **"başka kurumun verisine erişemez / değiştiremez"** entegrasyon
+  testi (404 bekler) ve en az bir **"yetkisiz rol reddedilir"** testi (`docs/security.md` rol matrisi).
+- Zincir uçtan uca, entegrasyon katmanında: teklif kazanıldı → iş + gelir planı → tahsilat → karne gerçekleşmesi.
+- Para hesapları: dağıtım şablonları, küsurat, kısmi tahsilat, roll-up — sınır değerleriyle.
+- Her ekranın boş / yükleniyor / hata / başarı / yetkisiz durumları component testleriyle.
+- e2e bütçesi: 0 yolculuk. Bir kritik yolculuk alt katmanda kanıtlanamazsa önce ADR.
 
 ## Test layers
 1. **The cheapest test that proves the criterion.** Unit first, then component or integration

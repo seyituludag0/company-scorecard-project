@@ -1,6 +1,6 @@
 # Git
 
-> **Template — adjust at bootstrap.** Defaults below are safe; loosen consciously, not accidentally.
+> Bootstrap 2026-12-12 ile uyarlandı. Varsayılanlar güvenli; gevşetme bilinçli yapılır.
 
 ## Branching
 - `feature/<spec-no>-<short-name>` — **no branch without a spec.** Also for CHANGE-lane mini-specs.
@@ -15,6 +15,9 @@
   Review fixes name their fix round instead of the step:
   `fix(catalog): empty page size [plan 0001/fix-2]` — the reviewer counts rounds from these
   (R-06 after round 3).
+- Scope = modül adı küçük harfle (`organizations`, `customers`, `quotes`, `jobs`, `expenses`,
+  `targets`, `scorecard`, `imports`, `notifications`, `kernel`); frontend `web`, altyapı/CI `infra`,
+  dokümanlar `docs`.
 - Agent commits follow the same standard: the agent writes the message, the human approves it
   through the gate before the commit, not one by one — an approved plan covers its
   `[plan NNNN/n]` and `[plan NNNN/fix-k]` commits, the ship approval the ship commit. Every
@@ -45,13 +48,12 @@
 - Force push, history rewriting on shared branches. Undo = `git revert` (see recovery R-11).
 
 ## Trivial changes
-<!-- Set at bootstrap. Applies only to requests the change-request triage rubric
-     (workflows/change-request.md) classifies as TRIVIAL: no acceptance criterion changes, no shared code. -->
-- Policy: **(1) PR + one reviewer, no spec** — default; alternatives: (2) direct commit allowed on a
-  `trivial/<short-name>` branch · (3) everything goes through a mini-spec (`specs/TEMPLATE-mini.md`,
-  its number from `./scripts/number spec`; no ANALYZE here: run the self-critique pass of
-  `prompts/spec.md`, then `Self-critique: done`).
+- Policy: **(1) PR + one reviewer, no spec** (bootstrap 2026-12-12). Reviewer bir insan ya da
+  bağımsız `reviewer` ajanı olabilir. Yalnız change-request triage'ının TRIVIAL dediği isteklere
+  uygulanır (`workflows/change-request.md`); branch `trivial/<short-name>`.
 - Always: one narrow commit, `scripts/check` green. A second file or a new test means re-triage.
 
 ## Pull requests
 - PR template checklist completed; `scripts/check` green in CI; squash-merge.
+- GitHub `main` branch protection (önerilen, repo sahibi açar): `check` ve `doctor` job'ları zorunlu,
+  branch merge öncesi güncel olmalı, force push ve silme kapalı.
