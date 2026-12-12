@@ -1,6 +1,6 @@
 # Spec 0001 — Walking skeleton: Karne kabuğu
 
-- Status: In progress
+- Status: Shipped
 - Mode: lite
 - Plan: `specs/plans/0001-plan.md`
 - Self-critique: done
@@ -61,17 +61,17 @@ kendi spec'inde gelir. Bu spec ayrıca "her UI spec'i onaylı bir mockup'a bağl
   amacı uçtan uca tek dilimdir, bölmek amacı bozar.
 
 ## Acceptance criteria
-- [ ] AC-1 — Uygulama ve veritabanı çalışırken sağlık sorgusu kimlik doğrulama olmadan "sağlıklı" yanıt verir.
-- [ ] AC-2 — Veritabanına erişilemediğinde veya 2 saniye içinde yanıt gelmediğinde sağlık sorgusu "sağlıksız" yanıt verir; her iki yanıtta da sürüm, bağlantı bilgisi ve hata ayrıntısı yoktur.
-- [ ] AC-3 — A kurumunun bağlamında B kurumuna ait kurum kaydı okunamaz; uygulama katmanı filtresi devre dışı bırakılsa ve uygulamanın veritabanı kimliğiyle doğrudan sorgu yapılsa bile.
-- [ ] AC-4 — A kurumunun bağlamında B kurumunun kaydı değiştirilemez ve silinemez; kurum bağlamı olmadan hiçbir kurum kaydı okunamaz.
-- [ ] AC-5 — Uygulama açıldığında, sunucu yanıt verirken önce "Yükleniyor…", ardından S-1'deki kabuk ve boş durum ("Henüz veri yok" + açıklama) görünür; ekranda tutar veya kart yoktur.
-- [ ] AC-6 — Menüde Karne etkin ve geçerli sayfa olarak işaretli; diğer beş öğe "yakında" etiketli, pasif, tıklama ve klavyeyle etkinleşmez ve klavye odağı almaz.
-- [ ] AC-7 — Sunucuya ulaşılamadığında S-2 hata paneli uyarı olarak duyurulur; "Tekrar dene" sunucu döndüyse boş duruma geçirir, dönmediyse hata panelini korur ve yeniden denenebilir kalır.
-- [ ] AC-8 — 768 px altı genişlikte S-3 düzeni: kenar çubuğu yok, menü düğmesi var, içerik yatay kaydırmasız; düğme S-4 menüsünü açar/kapatır ve açık/kapalı durumu duyurulur; Escape menüyü kapatır; genişlik 768 px'e çıkınca menü kapanır ve kenar çubuğu görünür.
-- [ ] AC-9 — Bir modülün başka modülün iç tiplerine erişmesi veya domain katmanının web/ORM çerçevesine bağımlı olması `scripts/check`'i kırmızıya çevirir.
-- [ ] AC-10 — `scripts/check` hızlı profili birim, mimari ve arayüz testlerini; tam profil ek olarak gerçek PostgreSQL 18 ile entegrasyon testlerini çalıştırır; her test iki profilden en az birinde koşar.
-- [ ] AC-11 — CI her push ve PR'da `scripts/check`'i tam profilde çalıştırır ve kırmızı bir test CI'ı kırar.
+- [x] AC-1 — Uygulama ve veritabanı çalışırken sağlık sorgusu kimlik doğrulama olmadan "sağlıklı" yanıt verir.
+- [x] AC-2 — Veritabanına erişilemediğinde veya 2 saniye içinde yanıt gelmediğinde sağlık sorgusu "sağlıksız" yanıt verir; her iki yanıtta da sürüm, bağlantı bilgisi ve hata ayrıntısı yoktur.
+- [x] AC-3 — A kurumunun bağlamında B kurumuna ait kurum kaydı okunamaz; uygulama katmanı filtresi devre dışı bırakılsa ve uygulamanın veritabanı kimliğiyle doğrudan sorgu yapılsa bile.
+- [x] AC-4 — A kurumunun bağlamında B kurumunun kaydı değiştirilemez ve silinemez; kurum bağlamı olmadan hiçbir kurum kaydı okunamaz.
+- [x] AC-5 — Uygulama açıldığında, sunucu yanıt verirken önce "Yükleniyor…", ardından S-1'deki kabuk ve boş durum ("Henüz veri yok" + açıklama) görünür; ekranda tutar veya kart yoktur.
+- [x] AC-6 — Menüde Karne etkin ve geçerli sayfa olarak işaretli; diğer beş öğe "yakında" etiketli, pasif, tıklama ve klavyeyle etkinleşmez ve klavye odağı almaz.
+- [x] AC-7 — Sunucuya ulaşılamadığında S-2 hata paneli uyarı olarak duyurulur; "Tekrar dene" sunucu döndüyse boş duruma geçirir, dönmediyse hata panelini korur ve yeniden denenebilir kalır.
+- [x] AC-8 — 768 px altı genişlikte S-3 düzeni: kenar çubuğu yok, menü düğmesi var, içerik yatay kaydırmasız; düğme S-4 menüsünü açar/kapatır ve açık/kapalı durumu duyurulur; Escape menüyü kapatır; genişlik 768 px'e çıkınca menü kapanır ve kenar çubuğu görünür.
+- [x] AC-9 — Bir modülün başka modülün iç tiplerine erişmesi veya domain katmanının web/ORM çerçevesine bağımlı olması `scripts/check`'i kırmızıya çevirir.
+- [x] AC-10 — `scripts/check` hızlı profili birim, mimari ve arayüz testlerini; tam profil ek olarak gerçek PostgreSQL 18 ile entegrasyon testlerini çalıştırır; her test iki profilden en az birinde koşar.
+- [x] AC-11 — CI her push ve PR'da `scripts/check`'i tam profilde çalıştırır ve kırmızı bir test CI'ı kırar.
 
 ## Evidence
 Kriter ↔ kanıt (VERIFY round 1, bağımsız QA, 2026-12-12). Full green: `CHECK GREEN (full, 10 steps, 69 s) @aea3e56` (CI run 48964301328); sonraki commit'ler yalnız `specs/`. Kasıtlı kırılmalar repo dışı geçici kopyada, geri alındı.
