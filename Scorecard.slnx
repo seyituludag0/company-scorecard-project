@@ -8,5 +8,6 @@
   <Folder Name="/tests/">
     <Project Path="tests/Scorecard.Architecture.Tests/Scorecard.Architecture.Tests.csproj" />
     <Project Path="tests/Scorecard.Host.IntegrationTests/Scorecard.Host.IntegrationTests.csproj" />
+    <Project Path="tests/Scorecard.Organizations.Tests/Scorecard.Organizations.Tests.csproj" />
   </Folder>
 </Solution>
