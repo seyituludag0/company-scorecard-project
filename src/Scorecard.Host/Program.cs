@@ -16,8 +16,9 @@ builder.Services.AddOrganizations(connectionString, identityConnectionString);
 builder.Services.AddProblemDetails();
 
 // Spec 0002, AC-7/AC-9: the session cookie; unauthenticated → 401 and forbidden → 403, never a redirect.
-builder.Services.AddAuthentication(IdentityConstants.ApplicationScheme)
-    .AddCookie(IdentityConstants.ApplicationScheme, options =>
+// Identity's own cookie set: its security-stamp check signs out of the companion schemes when it rejects a session.
+builder.Services.AddAuthentication(IdentityConstants.ApplicationScheme).AddIdentityCookies();
+builder.Services.ConfigureApplicationCookie(options =>
     {
         options.Cookie.Name = "scorecard.session";
         options.Cookie.HttpOnly = true;
@@ -37,7 +38,17 @@ builder.Services.AddAuthentication(IdentityConstants.ApplicationScheme)
                 context.Response.StatusCode = StatusCodes.Status403Forbidden;
                 return Task.CompletedTask;
             },
-            OnValidatePrincipal = SecurityStampValidator.ValidatePrincipalAsync,
+            OnValidatePrincipal = async context =>
+            {
+                await SecurityStampValidator.ValidatePrincipalAsync(context);
+
+                // A verified stamp renews the cookie, and a renewal restarts its lifetime. Remember-me sessions
+                // must not slide: their 14 days are absolute (spec 0002, AC-7).
+                if (context.Properties.AllowRefresh == false)
+                {
+                    context.ShouldRenew = false;
+                }
+            },
         };
     });
 
